@@ -1,0 +1,69 @@
+﻿<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Radar</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner header-top">
+            <div>
+                <h1 class="logo" id="title">🔥 GitHub 热门项目雷达</h1>
+                <p class="tagline" id="tagline">热门开源项目 + AI 商业分析</p>
+            </div>
+            <div class="lang-switcher">
+                <button class="btn btn-lang" onclick="setLang('zh')">中文</button>
+                <button class="btn btn-lang" onclick="setLang('en')">EN</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Controls -->
+        <section class="controls">
+            <div class="control-group">
+                <label id="label-range">时间范围</label>
+                <select id="range-select">
+                    <option value="today" data-i18n="rangeToday">今天</option>
+                    <option value="7d" data-i18n="range7d">近 7 天</option>
+                    <option value="30d" data-i18n="range30d">近 30 天</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label id="label-cat">分类</label>
+                <select id="cat-filter">
+                    <option value="all" data-i18n="catAll">全部</option>
+                    <option value="AI">AI</option>
+                    <option value="SaaS">SaaS</option>
+                    <option value="DevTools">DevTools</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <button class="btn btn-primary" id="refresh-btn">⟳ 刷新</button>
+        </section>
+
+        <!-- Stats bar -->
+        <section id="stats-bar" class="stats-bar"></section>
+
+        <!-- Loading -->
+        <div id="loading" class="loading hidden">加载中…</div>
+
+        <!-- Error -->
+        <div id="error" class="error hidden"></div>
+
+        <!-- Repo cards -->
+        <section id="list" class="repo-grid"></section>
+    </main>
+
+    <footer class="footer">
+        <p id="footer-text">数据来源: GitHub API + OpenAI</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
