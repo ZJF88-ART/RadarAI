@@ -1,0 +1,100 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reddit Post Template - GitHub to SaaS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0d1117; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .container { max-width: 700px; margin: 0 auto; padding: 40px 20px; }
+        h1 { font-size: 1.6rem; margin-bottom: 8px; }
+        .sub { color: #8b949e; margin-bottom: 32px; }
+        .section { margin-bottom: 28px; }
+        .section h3 { font-size: 1rem; color: #58a6ff; margin-bottom: 10px; }
+        pre { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; line-height: 1.6; }
+        .btn { background: #58a6ff; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-top: 8px; }
+        .btn:hover { background: #4799e6; }
+        .footer { margin-top: 40px; text-align: center; color: #8b949e; font-size: 0.82rem; }
+        .footer a { color: #58a6ff; text-decoration: none; }
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #161b22; border: 1px solid #3fb950; color: #3fb950; padding: 10px 24px; border-radius: 6px; font-size: 0.85rem; display: none; z-index: 100; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Reddit Growth Template</h1>
+        <p class="sub">Copy these posts to promote on Reddit, X (Twitter), or Product Hunt</p>
+
+        <div class="section">
+            <h3>Option 1: Show HN / Side Project</h3>
+            <pre id="post1">Title:
+Show HN: I built a tool that turns GitHub repos into startup ideas
+
+Body:
+I made a small tool that analyzes GitHub trending repos and tells you:
+
+- What SaaS ideas exist in the code
+- Who would pay for it
+- How to monetize ($/month)
+- Why it could still fail
+
+Try it: {{ domain }}/?ref=hn
+
+Built with Flask + OpenAI.
+Would love feedback from builders!</pre>
+            <button class="btn" onclick="copy('post1')">Copy Option 1</button>
+        </div>
+
+        <div class="section">
+            <h3>Option 2: Reddit r/SaaS / r/startups</h3>
+            <pre id="post2">Title:
+Built a free tool that analyzes GitHub repos and gives you SaaS ideas
+
+Body:
+Found that a lot of open-source projects have commercial potential that nobody talks about.
+
+So I built this: paste any GitHub repo URL and it generates:
+
+1. Target users
+2. Pain point
+3. SaaS business model
+4. Pricing suggestion
+
+Free to use: {{ domain }}
+
+What's a repo you think could be a SaaS? Drop it in the comments.</pre>
+            <button class="btn" onclick="copy('post2')">Copy Option 2</button>
+        </div>
+
+        <div class="section">
+            <h3>Option 3: Twitter/X Thread</h3>
+            <pre id="post3">Thread: Every open-source project is a SaaS waiting to happen 🧵
+
+1/ I built a tool that analyzes GitHub repos and generates startup ideas.
+2/ It shows you target users, pain points, monetization model, and market size.
+3/ Try it: {{ domain }}
+
+Drop a repo URL and I'll analyze it for you.</pre>
+            <button class="btn" onclick="copy('post3')">Copy Option 3</button>
+        </div>
+
+        <div class="footer">
+            <a href="/">Back to Idea Generator</a>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+    function copy(id) {
+        var text = document.getElementById(id).textContent;
+        navigator.clipboard.writeText(text).then(function() {
+            var t = document.getElementById("toast");
+            t.textContent = "Copied to clipboard";
+            t.style.display = "block";
+            setTimeout(function() { t.style.display = "none"; }, 2000);
+        });
+    }
+    </script>
+</body>
+</html>

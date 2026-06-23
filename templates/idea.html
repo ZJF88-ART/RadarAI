@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ name | default("Startup Idea") }} - SaaS Opportunity</title>
+    <meta name="description" content="AI-generated startup opportunity for {{ name }}: {{ description[:120] }}">
+    <meta property="og:title" content="{{ name }} - SaaS Idea">
+    <meta property="og:description" content="{{ description[:200] }}">
+    <meta property="og:type" content="article">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { background:#0d1117; color:#e6edf3; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+        .container { max-width:740px; margin:0 auto; padding:40px 20px; }
+        .header { margin-bottom:24px; }
+        .header h1 { font-size:1.6rem; margin-bottom:8px; }
+        .meta { color:#8b949e; font-size:0.85rem; display:flex; gap:16px; flex-wrap:wrap; }
+        .repo-link { color:#58a6ff; text-decoration:none; }
+        .analysis { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:24px; margin:20px 0; line-height:1.7; font-size:0.95rem; white-space:pre-wrap; }
+        .analysis strong { color:#58a6ff; }
+        .actions { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
+        .btn { padding:10px 20px; border:none; border-radius:6px; font-size:0.9rem; cursor:pointer; font-weight:600; text-decoration:none; display:inline-block; }
+        .btn-primary { background:#58a6ff; color:#fff; }
+        .btn-primary:hover { background:#4799e6; }
+        .btn-outline { background:transparent; border:1px solid #30363d; color:#e6edf3; }
+        .btn-outline:hover { border-color:#58a6ff; }
+        .btn-green { background:#3fb950; color:#fff; }
+        .btn-green:hover { background:#36a346; }
+        .share-box { background:#161b22; border:1px solid #30363d; border-radius:8px; padding:20px; margin-top:20px; }
+        .share-input { display:flex; gap:8px; }
+        .share-input input { flex:1; background:#0d1117; border:1px solid #30363d; color:#e6edf3; padding:10px 12px; border-radius:6px; font-size:0.85rem; outline:none; }
+        .footer { margin-top:40px; text-align:center; color:#8b949e; font-size:0.82rem; }
+        .footer a { color:#58a6ff; text-decoration:none; }
+        .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#161b22; border:1px solid #3fb950; color:#3fb950; padding:10px 24px; border-radius:6px; display:none; z-index:100; }
+        .cta-section { margin-top:30px; padding:24px; background:#161b22; border:1px solid #30363d; border-radius:8px; text-align:center; }
+        .cta-section h3 { margin-bottom:8px; font-size:1.1rem; }
+        .cta-section p { color:#8b949e; font-size:0.88rem; margin-bottom:14px; }
+        .trending-mini { margin-top:30px; }
+        .trending-mini h3 { font-size:1rem; margin-bottom:12px; color:#58a6ff; }
+        .mini-card { background:#161b22; border:1px solid #30363d; border-radius:6px; padding:10px 14px; margin-bottom:6px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; transition:border-color 0.15s; }
+        .mini-card:hover { border-color:#58a6ff; }
+        .mini-card .name { color:#58a6ff; }
+        .mini-card .s { color:#e3b341; }
+        @media (max-width:600px) { .actions { flex-direction:column; } .share-input { flex-direction:column; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="page-title">{% if lang=="zh" %}创业报告{% else %}Startup Idea Report{% endif %}</h1>
+            <div class="meta">
+                <span>{% if lang=="zh" %}仓库{% else %}Repo{% endif %}: <a class="repo-link" href="{{ repo }}" target="_blank">{{ name }}</a></span>
+                {% if stars %}<span>⭐ {{ stars }}</span>{% endif %}
+                {% if language %}<span>🔧 {{ language }}</span>{% endif %}
+            </div>
+        </div>
+
+        <div class="analysis">{{ analysis }}</div>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="copyAnalysis()" id="btn-copy">{% if lang=="zh" %}复制分析{% else %}Copy Analysis{% endif %}</button>
+            <a class="btn btn-outline" href="/" id="btn-new">{% if lang=="zh" %}新分析{% else %}New Analysis{% endif %}</a>
+            <a class="btn btn-green" href="/?lang={{ lang }}" id="btn-another">{% if lang=="zh" %}分析另一个仓库 →{% else %}Analyze another repo →{% endif %}</a>
+        </div>
+
+        <div class="share-box">
+            <h3 id="share-title">{% if lang=="zh" %}分享这个创意{% else %}Share this idea{% endif %}</h3>
+            <div class="share-input">
+                <input id="share-link" value="{{ share_url }}" readonly>
+                <button class="btn btn-primary" onclick="copyLink()" id="btn-share">{% if lang=="zh" %}复制链接{% else %}Copy Link{% endif %}</button>
+            </div>
+        </div>
+
+        {% if trending %}
+        <div class="trending-mini">
+            <h3 id="trending-title">{% if lang=="zh" %}更多热门项目 → SaaS 创意{% else %}More trending repos → SaaS ideas{% endif %}</h3>
+            {% for t in trending %}
+            <div class="mini-card" onclick="window.location.href='/?repo={{ t.url | urlencode }}&lang={{ lang }}'">
+                <span class="name">{{ t.full_name }}</span>
+                <span class="s">⭐ {{ t.stars }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="cta-section">
+            <h3 id="cta-h">{% if lang=="zh" %}🎯 想每天获得 SaaS 创意？{% else %}🎯 Want SaaS ideas daily?{% endif %}</h3>
+            <p id="cta-p">{% if lang=="zh" %}书签收藏本站，每天来看看 GitHub 热门项目→SaaS 机会{% else %}Bookmark this page and check back for daily GitHub → SaaS insights{% endif %}</p>
+            <a class="btn btn-primary" href="/?lang={{ lang }}" id="cta-btn">{% if lang=="zh" %}开始新的分析{% else %}Start a new analysis{% endif %}</a>
+        </div>
+
+        <div class="footer">
+            <a href="/?lang={{ lang }}">{% if lang=="zh" %}生成你自己的 SaaS 创意{% else %}Generate your own SaaS idea{% endif %}</a>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+    function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg; t.style.display = "block";
+        setTimeout(function(){ t.style.display = "none"; }, 2500);
+    }
+    function copyAnalysis() {
+        var text = document.querySelector(".analysis").textContent;
+        navigator.clipboard.writeText(text).then(function(){ showToast("{% if lang=="zh" %}已复制{% else %}Copied{% endif %}"); });
+    }
+    function copyLink() {
+        var v = document.getElementById("share-link").value;
+        navigator.clipboard.writeText(window.location.origin + v).then(function(){ showToast("{% if lang=="zh" %}链接已复制{% else %}Link copied{% endif %}"); });
+    }
+    </script>
+</body>
+</html>

@@ -1,69 +1,204 @@
 ﻿<!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GitHub Radar</title>
-    <link rel="stylesheet" href="/static/style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub to SaaS — Turn Open Source into Startup Ideas</title>
+    <meta name="description" content="Paste any GitHub repo and get SaaS business ideas, pricing, and MVP plan in 10 seconds.">
+    <link rel="stylesheet" href="/static/v2.css">
 </head>
 <body>
-
-    <header class="header">
-        <div class="header-inner header-top">
-            <div>
-                <h1 class="logo" id="title">🔥 GitHub 热门项目雷达</h1>
-                <p class="tagline" id="tagline">热门开源项目 + AI 商业分析</p>
-            </div>
-            <div class="lang-switcher">
-                <button class="btn btn-lang" onclick="setLang('zh')">中文</button>
-                <button class="btn btn-lang" onclick="setLang('en')">EN</button>
-            </div>
+    <div class="nav">
+        <div class="logo"><span class="logo-icon">◆</span> Radar<span class="logo-acc">AI</span></div>
+        <div class="nav-right">
+            <a href="/trending" id="nav-trending">Trending</a>
+            <a href="/reddit" id="nav-growth">Growth Kit</a>
+            <button class="lang-btn" onclick="toggleLang()">🌐 EN / 中文</button>
         </div>
-    </header>
+    </div>
 
-    <main class="container">
-        <!-- Controls -->
-        <section class="controls">
-            <div class="control-group">
-                <label id="label-range">时间范围</label>
-                <select id="range-select">
-                    <option value="today" data-i18n="rangeToday">今天</option>
-                    <option value="7d" data-i18n="range7d">近 7 天</option>
-                    <option value="30d" data-i18n="range30d">近 30 天</option>
-                </select>
+    <div class="hero">
+        <div class="badge">⚡ AI Startup Generator</div>
+        <h1 id="title">Turn GitHub Repos into SaaS Businesses</h1>
+        <p id="subtitle">Paste any GitHub repository → get SaaS idea, pricing model, and MVP plan in 10 seconds.</p>
+        <div class="input-box">
+            <input id="repo" placeholder="https://github.com/owner/repo" autofocus>
+            <button onclick="analyze()" id="btn">Generate Idea →</button>
+        </div>
+        <div id="status"></div>
+        <div class="trust" id="trust">✔ No login required · ✔ Free 5 analyses · ✔ AI-powered</div>
+    </div>
+
+    <div class="section" id="demo-section">
+        <h2 class="sec-title" id="demo-title">Example Output</h2>
+        <div class="card">
+            <div class="card-top">
+                <div class="card-repo">langchain-ai/langchain</div>
+                <div class="card-stars">⭐ 90k+</div>
             </div>
-
-            <div class="control-group">
-                <label id="label-cat">分类</label>
-                <select id="cat-filter">
-                    <option value="all" data-i18n="catAll">全部</option>
-                    <option value="AI">AI</option>
-                    <option value="SaaS">SaaS</option>
-                    <option value="DevTools">DevTools</option>
-                    <option value="Other">Other</option>
-                </select>
+            <div class="card-idea"><span class="label">💰 <span id="demo-label-idea">SaaS Idea</span></span> <span id="demo-idea">AI Workflow Builder</span></div>
+            <div class="card-grid">
+                <div class="card-item"><span class="label">📊 <span id="demo-label-price">Pricing</span></span> <span id="demo-price">$19 / $49 / $99</span></div>
+                <div class="card-item"><span class="label">👥 <span id="demo-label-users">Users</span></span> <span id="demo-users">Indie hackers, startups</span></div>
+                <div class="card-item"><span class="label">📈 <span id="demo-label-market">Market</span></span> <span id="demo-market">High</span></div>
             </div>
+            <div class="card-desc" id="demo-desc">Turns complex LLM pipelines into drag-and-drop automation tools for non-technical teams.</div>
+        </div>
+        <p class="demo-hint" id="demo-hint">Try it with any repo — yours, a trending one, or an idea you have in mind.</p>
+    </div>
 
-            <button class="btn btn-primary" id="refresh-btn">⟳ 刷新</button>
-        </section>
+    <div class="section dark">
+        <h2 class="sec-title" id="how-title">How it works</h2>
+        <div class="steps">
+            <div class="step"><div class="step-num">1</div><div class="step-text" id="step1">Paste a GitHub repo URL</div></div>
+            <div class="step-arrow">→</div>
+            <div class="step"><div class="step-num">2</div><div class="step-text" id="step2">AI analyzes code + market</div></div>
+            <div class="step-arrow">→</div>
+            <div class="step"><div class="step-num">3</div><div class="step-text" id="step3">Get a complete SaaS business plan</div></div>
+        </div>
+    </div>
 
-        <!-- Stats bar -->
-        <section id="stats-bar" class="stats-bar"></section>
+    <div class="cta">
+        <h2 class="sec-title" id="cta-title">Find your next SaaS idea in seconds</h2>
+        <p id="cta-sub">No signup. Just paste a repo and go.</p>
+        <button class="cta-btn" onclick="document.getElementById('repo').scrollIntoView({behavior:'smooth'})" id="cta-btn">Try it now →</button>
+    </div>
 
-        <!-- Loading -->
-        <div id="loading" class="loading hidden">加载中…</div>
+    <div class="footer" id="footer-text">Built for indie hackers · AI founders · builders</div>
 
-        <!-- Error -->
-        <div id="error" class="error hidden"></div>
+    <script>
+    const i18n = {
+        en: {
+            title: "Turn GitHub Repos into SaaS Businesses",
+            subtitle: "Paste any GitHub repository → get SaaS idea, pricing model, and MVP plan in 10 seconds.",
+            btn: "Generate Idea →",
+            trust: "✔ No login required · ✔ Free 5 analyses · ✔ AI-powered",
+            demo_title: "Example Output",
+            demo_label_idea: "SaaS Idea",
+            demo_idea: "AI Workflow Builder for Non-Technical Teams",
+            demo_label_price: "Pricing",
+            demo_price: "$19 / $49 / $99",
+            demo_label_users: "Users",
+            demo_users: "Indie hackers, startups",
+            demo_label_market: "Market",
+            demo_market: "High",
+            demo_desc: "Turns complex LLM pipelines into drag-and-drop automation tools for non-technical teams.",
+            demo_hint: "Try it with any repo — yours, a trending one, or an idea you have in mind.",
+            how_title: "How it works",
+            step1: "Paste a GitHub repo URL",
+            step2: "AI analyzes code + market",
+            step3: "Get a complete SaaS business plan",
+            cta_title: "Find your next SaaS idea in seconds",
+            cta_sub: "No signup. Just paste a repo and go.",
+            cta_btn: "Try it now →",
+            footer: "Built for indie hackers · AI founders · builders",
+            nav_trending: "Trending",
+            nav_growth: "Growth Kit",
+        },
+        zh: {
+            title: "把 GitHub 项目变成可赚钱的 SaaS 产品",
+            subtitle: "输入 GitHub 仓库链接 → 10 秒生成创业点子 + 定价模型 + MVP方案",
+            btn: "开始分析 →",
+            trust: "✔ 无需登录 · ✔ 免费 5 次分析 · ✔ AI 驱动",
+            demo_title: "示例输出",
+            demo_label_idea: "SaaS 点子",
+            demo_idea: "面向非技术团队的 AI 工作流构建工具",
+            demo_label_price: "定价",
+            demo_price: "$19 / $49 / $99",
+            demo_label_users: "用户",
+            demo_users: "独立开发者、创业团队",
+            demo_label_market: "市场",
+            demo_market: "巨大",
+            demo_desc: "将复杂的 LLM 流程转化为拖拽式自动化工具，无需写代码。",
+            demo_hint: "用任意仓库试试——你的项目、热门项目、或者你脑海中的某个想法。",
+            how_title: "工作原理",
+            step1: "粘贴 GitHub 仓库链接",
+            step2: "AI 分析代码与市场",
+            step3: "获取完整 SaaS 商业方案",
+            cta_title: "几秒钟找到你的下一个 SaaS 点子",
+            cta_sub: "无需注册，粘贴即用",
+            cta_btn: "立即体验 →",
+            footer: "为独立开发者 · AI 创业者 · 创作者而生",
+            nav_trending: "热门仓库",
+            nav_growth: "增长工具",
+        }
+    };
 
-        <!-- Repo cards -->
-        <section id="list" class="repo-grid"></section>
-    </main>
+    let lang = "en";
 
-    <footer class="footer">
-        <p id="footer-text">数据来源: GitHub API + OpenAI</p>
-    </footer>
+    function applyLang(l) {
+        lang = l;
+        const t = i18n[l];
+        document.getElementById("title").innerText = t.title;
+        document.getElementById("subtitle").innerText = t.subtitle;
+        document.getElementById("btn").innerText = t.btn;
+        document.getElementById("trust").innerText = t.trust;
+        document.getElementById("demo-title").innerText = t.demo_title;
+        document.getElementById("demo-label-idea").innerText = t.demo_label_idea;
+        document.getElementById("demo-idea").innerText = t.demo_idea;
+        document.getElementById("demo-label-price").innerText = t.demo_label_price;
+        document.getElementById("demo-price").innerText = t.demo_price;
+        document.getElementById("demo-label-users").innerText = t.demo_label_users;
+        document.getElementById("demo-users").innerText = t.demo_users;
+        document.getElementById("demo-label-market").innerText = t.demo_label_market;
+        document.getElementById("demo-market").innerText = t.demo_market;
+        document.getElementById("demo-desc").innerText = t.demo_desc;
+        document.getElementById("demo-hint").innerText = t.demo_hint;
+        document.getElementById("how-title").innerText = t.how_title;
+        document.getElementById("step1").innerText = t.step1;
+        document.getElementById("step2").innerText = t.step2;
+        document.getElementById("step3").innerText = t.step3;
+        document.getElementById("cta-title").innerText = t.cta_title;
+        document.getElementById("cta-sub").innerText = t.cta_sub;
+        document.getElementById("cta-btn").innerText = t.cta_btn;
+        document.getElementById("footer-text").innerText = t.footer;
+        document.getElementById("nav-trending").innerText = t.nav_trending;
+        document.getElementById("nav-growth").innerText = t.nav_growth;
+    }
 
-    <script src="/static/app.js"></script>
+    function toggleLang() {
+        applyLang(lang === "en" ? "zh" : "en");
+    }
+
+    async function analyze() {
+        var repo = document.getElementById("repo").value.trim();
+        var status = document.getElementById("status");
+        var btn = document.getElementById("btn");
+        if (!repo) return;
+        btn.disabled = true;
+        status.innerText = i18n[lang].btn.includes("开始") ? "分析中..." : "Analyzing...";
+        status.className = "loading";
+        try {
+            var res = await fetch("/api/analyze", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({repo_url: repo}) });
+            var data = await res.json();
+            if (data.error) { status.innerText = data.error; status.className = "error"; btn.disabled = false; return; }
+            window.location.href = data.share_url + "?lang=" + lang;
+        } catch(e) {
+            status.innerText = i18n[lang].btn.includes("开始") ? "连接失败，服务器是否在运行？" : "Connection error. Is the server running?";
+            status.className = "error"; btn.disabled = false;
+        }
+    }
+
+    document.getElementById("repo").addEventListener("keydown", function(e) { if (e.key === "Enter") analyze(); });
+    var params = new URLSearchParams(window.location.search);
+    if (params.get("repo")) { document.getElementById("repo").value = params.get("repo"); analyze(); }
+    </script>
+    <div style="margin-top:20px;text-align:center;padding:20px;">
+        <button class="btn-pro" onclick="upgrade(&#39;pro&#39;)">Upgrade Pro ($9)</button>
+        <button class="btn-pro btn-unlimited" onclick="upgrade(&#39;unlimited&#39;)">Unlimited ($19)</button>
+    </div>
+
+    <script>
+    async function upgrade(plan){
+        const res = await fetch("/api/upgrade", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({plan})
+        });
+        const data = await res.json();
+        alert("Upgraded to: " + data.plan);
+        location.reload();
+    }
+    </script>
 </body>
 </html>

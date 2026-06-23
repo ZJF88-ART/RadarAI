@@ -1,0 +1,52 @@
+﻿<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if lang=="zh" %}GitHub 热门项目 - SaaS 创意生成器{% else %}Trending GitHub Projects - SaaS Idea Generator{% endif %}</title>
+    <meta name="description" content="{% if lang=="zh" %}探索 GitHub 热门仓库，一键生成 SaaS 创业创意。{% else %}Explore trending GitHub repos and turn them into SaaS startup ideas.{% endif %}">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>{% if lang=="zh" %}🔥 GitHub 热门项目{% else %}🔥 Trending GitHub Projects{% endif %}</h1>
+        <p class="sub">{% if lang=="zh" %}点击任意仓库一键生成 SaaS 创意{% else %}Click any repo to generate a SaaS idea instantly{% endif %}</p>
+
+        <div id="list"><p class="loading">{% if lang=="zh" %}加载中...{% else %}Loading trending repos...{% endif %}</p></div>
+
+        <div class="footer">
+            <a href="/?lang={{ lang }}">{% if lang=="zh" %}返回创意生成器{% else %}Back to Idea Generator{% endif %}</a>
+        </div>
+    </div>
+
+    <script>
+    const lang = "{{ lang }}";
+
+    fetch("/api/trending").then(r=>r.json()).then(function(data){
+        var list=document.getElementById("list");
+        if(!data.length){list.innerHTML="<p class='error'>{% if lang=='zh' %}暂无数据{% else %}No trending repos available{% endif %}</p>";return;}
+        list.innerHTML=data.map(function(i){
+            var desc=i.description?i.description.slice(0,120):"";
+            return '<div class="trending-card" onclick="analyze(\''+i.url+'\')"><div class="trending-top"><strong>'+i.full_name+'</strong><span class="stars">'+i.stars+' stars</span></div>'+(i.language?'<span class="lang">'+i.language+'</span>':'')+(desc?'<p class="desc">'+desc+'</p>':'')+'</div>';
+        }).join("");
+    }).catch(function(){document.getElementById("list").innerHTML="<p class='error'>{% if lang=='zh' %}加载失败{% else %}Failed to load{% endif %}</p>";});
+
+    function analyze(url){
+        var m=url.match(/github\.com\/([^/]+\/[^/]+)/);
+        if(m)window.location.href="/?repo="+encodeURIComponent("https://github.com/"+m[1])+"&lang="+lang;
+    }
+    </script>
+
+    <style>
+        .trending-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin-bottom:12px;cursor:pointer;transition:border-color 0.2s}
+        .trending-card:hover{border-color:#58a6ff}
+        .trending-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+        .trending-top strong{color:#58a6ff;font-size:1rem}
+        .stars{color:#e3b341;font-size:0.85rem;white-space:nowrap}
+        .lang{display:inline-block;background:#1f2937;color:#8b949e;padding:2px 10px;border-radius:12px;font-size:0.78rem;margin-bottom:6px}
+        .desc{color:#8b949e;font-size:0.85rem;margin:4px 0 0;line-height:1.4}
+        .loading{color:#8b949e;text-align:center;padding:40px}
+        .error{color:#f85149;text-align:center;padding:40px}
+    </style>
+</body>
+</html>
